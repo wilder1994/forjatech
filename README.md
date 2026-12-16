@@ -25,6 +25,12 @@ Taller de armería con licencia por tenant. Cada armería entra por su subdomini
 
 La plataforma central (dominios de `CENTRAL_DOMAINS`) administra licencias y puede entrar a un taller en soporte.
 
+## Producción
+
+Publicado el 16 dic 2026 en [https://forjatech.wcodex.cloud](https://forjatech.wcodex.cloud). CloudPanel, PHP 8.3, usuario del sitio `wcodex-forjatech`, base `forjatech`, certificado Let's Encrypt del propio nombre. `APP_URL` y `CENTRAL_DOMAINS` son `forjatech.wcodex.cloud`. La raíz muestra el ingreso de plataforma.
+
+No correr `DatabaseSeeder` en ese servidor: crea el tenant `demo` y pide permiso para crear otra base. Un taller nuevo irá en `{slug}.forjatech.wcodex.cloud`, nunca en `{slug}.wcodex.cloud`. La clave de plataforma no va en el repositorio.
+
 ## Marca
 
 En configuración, Logo y Header aceptan seleccionar, pegar o arrastrar una imagen. El recorte gira, hace zoom, cambia de forma (redondo, cuadrado, rombo, esquinas redondas) y estira el marco desde bordes y esquinas. El logo se sirve en `/marca/logo` y el header en `/marca/header`, que queda de fondo en la barra superior con la proporción del recorte.
