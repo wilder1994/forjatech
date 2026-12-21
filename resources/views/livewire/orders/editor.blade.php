@@ -189,10 +189,17 @@
         <section class="card pdf-panel {{ $order ? 'pdf-panel--match' : '' }} p-3">
             <p class="text-xs text-mute">Varios PDF. Cada uno se nombra o se marca como salvoconducto.</p>
             @unless ($readonly)
-                <button type="button" class="drop-pdf" wire:click="$set('pdfPicking', true)">Seleccione, pegue o arrastre PDF</button>
-                @if ($pdfPicking)
+                <label class="drop-pdf">
+                    @if ($pdfUpload)
+                        {{ $pdfUpload->getClientOriginalName() }}
+                    @else
+                        Seleccione, pegue o arrastre PDF
+                    @endif
+                    <input type="file" accept="application/pdf,.pdf" class="logo-file" wire:model.live="pdfUpload">
+                </label>
+                <div class="text-xs text-mute" wire:loading wire:target="pdfUpload">Cargando PDF…</div>
+                @if ($pdfUpload)
                     <div class="space-y-2">
-                        <input type="file" accept="application/pdf" class="field" wire:model="pdfUpload">
                         <input class="field" wire:model="pdfName" placeholder="Nombre del PDF">
                         <textarea class="field" rows="2" wire:model="pdfNote" placeholder="Observación (opcional)"></textarea>
                         <div class="flex gap-2">
@@ -227,14 +234,20 @@
                 @endforeach
             </div>
             <p class="text-xs text-mute">Ver y descargar para todos. Eliminar requiere permiso de órdenes.</p>
-            @if ($previewUrl)
-                <div class="space-y-2">
-                    <div class="text-sm font-semibold">{{ $previewName }}</div>
-                    <iframe class="pdf-frame" src="{{ $previewUrl }}" title="{{ $previewName }}"></iframe>
-                </div>
-            @endif
         </section>
     </div>
+
+    @if ($previewUrl)
+        <div class="modal-back" wire:click="closePreview" wire:keydown.escape.window="closePreview">
+            <div class="modal pdf-modal" role="dialog" aria-modal="true" wire:click.stop>
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="min-w-0 truncate font-display text-xl">{{ $previewName }}</h2>
+                    <button type="button" class="btn-ghost" wire:click="closePreview">Cerrar</button>
+                </div>
+                <iframe class="pdf-frame" src="{{ $previewUrl }}" title="{{ $previewName }}"></iframe>
+            </div>
+        </div>
+    @endif
 
     @if ($lineOpen)
         <div class="modal-back"><div class="modal max-w-md">

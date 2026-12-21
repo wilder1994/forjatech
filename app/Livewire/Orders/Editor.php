@@ -100,8 +100,6 @@ final class Editor extends Component
 
     public bool $historyOpen = false;
 
-    public bool $pdfPicking = false;
-
     public string $pdfName = '';
 
     public string $pdfNote = '';
@@ -435,7 +433,6 @@ final class Editor extends Component
         $this->pdfUpload = null;
         $this->pdfName = '';
         $this->pdfNote = '';
-        $this->pdfPicking = false;
     }
 
     public function deleteDocument(int $documentId, OrderService $orders): void
@@ -445,6 +442,7 @@ final class Editor extends Component
         $order = Order::query()->findOrFail($this->orderId);
         $document = OrderDocument::query()->findOrFail($documentId);
         $orders->deleteDocument($order, $document, $actor);
+        $this->closePreview();
     }
 
     public function deleteStaged(int $index): void
@@ -592,6 +590,12 @@ final class Editor extends Component
         $this->rememberStaged();
         $this->previewName = (string) $staged['name'];
         $this->previewUrl = url('/ordenes/pdf-pendiente/'.$index);
+    }
+
+    public function closePreview(): void
+    {
+        $this->previewUrl = '';
+        $this->previewName = null;
     }
 
     private function rememberStaged(): void
