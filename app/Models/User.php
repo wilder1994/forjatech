@@ -67,7 +67,7 @@ class User extends Authenticatable
 
     public function hasFullAccess(): bool
     {
-        return $this->isAdmin() || $this->isSupport();
+        return $this->isAdmin();
     }
 
     public function roleLabel(): string

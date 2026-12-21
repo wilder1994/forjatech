@@ -70,11 +70,6 @@ class TenantDatabaseSeeder extends Seeder
             ]);
         }
 
-        app(UserService::class)->createSupport(
-            (string) env('SUPPORT_EMAIL', 'soporte@forjatech.test'),
-            (string) env('SUPPORT_PASSWORD', 'Soporte2026*'),
-        );
-
         if ((string) tenant('id') !== 'demo') {
             return;
         }

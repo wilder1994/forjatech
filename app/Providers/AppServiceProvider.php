@@ -14,12 +14,13 @@ use App\Repositories\EloquentClientRepository;
 use App\Repositories\EloquentOrderRepository;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Stancl\Tenancy\Events\TenancyBootstrapped;
-use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
+use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::setUpdateRoute(function ($handle, $path) {
             return Route::post($path, $handle)->middleware([
                 'web',
-                InitializeTenancyBySubdomain::class,
+                InitializeTenancyByDomain::class,
             ]);
         });
 
@@ -50,7 +51,7 @@ class AppServiceProvider extends ServiceProvider
             foreach (['livewire.upload-file', 'livewire.preview-file'] as $name) {
                 $route = Route::getRoutes()->getByName($name);
                 if ($route) {
-                    $route->middleware(['web', InitializeTenancyBySubdomain::class]);
+                    $route->middleware(['web', InitializeTenancyByDomain::class]);
                 }
             }
         });
@@ -63,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
 
             config(['filesystems.disks.local.root' => $path]);
             Storage::forgetDisk('local');
+            if (app()->runningInConsole() && ! Schema::hasTable('shop_settings')) {
+                return;
+            }
             View::share('shop', ShopSetting::query()->first());
         });
 

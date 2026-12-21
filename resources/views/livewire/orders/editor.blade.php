@@ -209,7 +209,7 @@
                         <span class="min-w-0 flex-1 truncate">{{ $document->kind === \App\Enums\DocumentKind::Salvoconducto ? $document->original_name.' · salvoconducto' : $document->original_name }}</span>
                         <button type="button" class="btn-ghost" wire:click="showPreview(@js($document->original_name))">Ver</button>
                         <a class="btn-ghost" href="{{ route('orders.document', $document) }}">Descargar</a>
-                        @if ($isSupport)
+                        @if ($canDeleteDocuments)
                             <button type="button" class="text-xs text-red-300" wire:click="deleteDocument({{ $document->id }})">Eliminar</button>
                         @endif
                     </div>
@@ -220,13 +220,13 @@
                         <span class="min-w-0 flex-1 truncate">{{ $staged['salvo'] ? $staged['name'].' · salvoconducto' : $staged['name'] }}</span>
                         <button type="button" class="btn-ghost" wire:click="showPreview(@js($staged['name']))">Ver</button>
                         <button type="button" class="btn-ghost" wire:click="downloadStaged({{ $index }})">Descargar</button>
-                        @if ($isSupport)
+                        @if ($canDeleteDocuments)
                             <button type="button" class="text-xs text-red-300" wire:click="deleteStaged({{ $index }})">Eliminar</button>
                         @endif
                     </div>
                 @endforeach
             </div>
-            <p class="text-xs text-mute">Ver y descargar para todos. Eliminar solo soporte.</p>
+            <p class="text-xs text-mute">Ver y descargar para todos. Eliminar requiere permiso de órdenes.</p>
             @if ($previewName)
                 <div class="border border-line p-3 text-sm font-semibold">{{ $previewName }}</div>
             @endif

@@ -21,10 +21,6 @@
                         <input type="hidden" name="license_ends_at" value="{{ $tenant->license_ends_at?->toDateString() }}">
                         <button>{{ $tenant->status === 'active' ? 'Suspender' : 'Activar' }}</button>
                     </form>
-                    <form class="inline" method="post" action="{{ url('/licencias/'.$tenant->id.'/soporte') }}">
-                        @csrf
-                        <button class="text-brass">Entrar como soporte</button>
-                    </form>
                 </td>
             </tr>
         @empty

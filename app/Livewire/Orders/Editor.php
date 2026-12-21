@@ -435,7 +435,7 @@ final class Editor extends Component
     public function deleteDocument(int $documentId, OrderService $orders): void
     {
         $actor = auth()->user();
-        abort_unless($actor->isSupport(), 403);
+        abort_unless($actor->canManageModule('orders'), 403);
         $order = Order::query()->findOrFail($this->orderId);
         $document = OrderDocument::query()->findOrFail($documentId);
         $orders->deleteDocument($order, $document, $actor);
@@ -443,7 +443,7 @@ final class Editor extends Component
 
     public function deleteStaged(int $index): void
     {
-        abort_unless(auth()->user()->isSupport(), 403);
+        abort_unless(auth()->user()->canManageModule('orders'), 403);
         $staged = $this->stagedPdfs[$index] ?? null;
         if (! $staged) {
             return;
@@ -561,7 +561,7 @@ final class Editor extends Component
             'history' => $history,
             'subtotal' => collect($this->lines)->sum(fn ($line) => (float) $line['unit_price'] * (int) $line['quantity']),
             'paid' => collect($this->payments)->sum(fn ($payment) => (float) $payment['amount']),
-            'isSupport' => (bool) auth()->user()->isSupport(),
+            'canDeleteDocuments' => (bool) auth()->user()->canManageModule('orders'),
         ]);
     }
 

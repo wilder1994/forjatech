@@ -64,9 +64,9 @@
 
     @if ($tab === 'licencia')
         <section class="card max-w-xl space-y-3 p-4">
-            <label><span class="label">Estado</span><select class="field" wire:model="license_status" @disabled(! $isSupport)><option value="active">Activa</option><option value="suspended">Suspendida</option></select></label>
-            <label><span class="label">Vence</span><input type="date" class="field" wire:model="license_ends_at" @disabled(! $isSupport)></label>
-            @if ($isSupport)<button class="btn-gold" wire:click="saveLicense">Guardar licencia</button>@endif
+            <label><span class="label">Estado</span><select class="field" wire:model="license_status" disabled><option value="active">Activa</option><option value="suspended">Suspendida</option></select></label>
+            <label><span class="label">Vence</span><input type="date" class="field" wire:model="license_ends_at" disabled></label>
+            <p class="text-xs text-mute">La licencia se administra desde WCodex.</p>
         </section>
     @endif
 

@@ -23,13 +23,13 @@ Taller de armería con licencia por tenant. Cada armería entra por su subdomini
 | `/configuracion` | Datos del taller, catálogos, licencia e importación Excel |
 | `/notificaciones` | Avisos |
 
-La plataforma central (dominios de `CENTRAL_DOMAINS`) administra licencias y puede entrar a un taller en soporte.
+La plataforma central (dominios de `CENTRAL_DOMAINS`) administra licencias. El soporte de las instalaciones se hace desde WCodex.
 
 ## Producción
 
-Publicado el 16 dic 2026 en [https://forjatech.wcodex.cloud](https://forjatech.wcodex.cloud). CloudPanel, PHP 8.3, usuario del sitio `wcodex-forjatech`, base `forjatech`, certificado Let's Encrypt del propio nombre. `APP_URL` y `CENTRAL_DOMAINS` son `forjatech.wcodex.cloud`. La raíz muestra el ingreso de plataforma.
+Publicado en [https://forjatech.wcodex.cloud](https://forjatech.wcodex.cloud). Ese host es el taller. Las licencias se crean en el panel de WCodex. Una marca blanca queda en `{subdominio}.forjatech.wcodex.cloud`, nunca en `{subdominio}.wcodex.cloud`.
 
-No correr `DatabaseSeeder` en ese servidor: crea el tenant `demo` y pide permiso para crear otra base. Un taller nuevo irá en `{slug}.forjatech.wcodex.cloud`, nunca en `{slug}.wcodex.cloud`. La clave de plataforma no va en el repositorio.
+`WORKSHOP_HOST=forjatech.wcodex.cloud`. `CENTRAL_DOMAINS` no incluye ese host: si lo incluye, la raíz vuelve a la pantalla de licencias. No correr `DatabaseSeeder` en ese servidor.
 
 ## Marca
 

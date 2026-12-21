@@ -57,11 +57,4 @@ final class LicenseController extends Controller
 
         return back()->with('ok', 'Licencia de '.$tenant->name.' actualizada.');
     }
-
-    public function enter(Request $request, Tenant $tenant): RedirectResponse
-    {
-        $url = $this->licenses->supportEntryUrl($tenant, $request->getSchemeAndHttpHost());
-
-        return redirect()->away($url);
-    }
 }

@@ -22,7 +22,6 @@ foreach (config('tenancy.central_domains') as $domain) {
             Route::get('/licencias/nueva', [LicenseController::class, 'create'])->name('platform.licenses.create');
             Route::post('/licencias', [LicenseController::class, 'store'])->name('platform.licenses.store');
             Route::put('/licencias/{tenant}', [LicenseController::class, 'update'])->name('platform.licenses.update');
-            Route::post('/licencias/{tenant}/soporte', [LicenseController::class, 'enter'])->name('platform.licenses.enter');
         });
     });
 }

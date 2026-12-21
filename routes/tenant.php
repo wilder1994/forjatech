@@ -7,7 +7,6 @@ use App\Http\Controllers\Tenant\ClientOrdersExportController;
 use App\Http\Controllers\Tenant\DocumentController;
 use App\Http\Controllers\Tenant\IndumilPdfController;
 use App\Http\Controllers\Tenant\ShopLogoController;
-use App\Http\Controllers\Tenant\SupportEntryController;
 use App\Livewire\Alerts\Inbox;
 use App\Livewire\Auth\Login;
 use App\Livewire\Catalog\Board as CatalogBoard;
@@ -20,19 +19,18 @@ use App\Livewire\Orders\Editor as OrderEditor;
 use App\Livewire\Settings\Workshop;
 use App\Livewire\Users\Directory as UserDirectory;
 use Illuminate\Support\Facades\Route;
-use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
+use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 Route::middleware([
     'web',
-    InitializeTenancyBySubdomain::class,
+    InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function (): void {
     Route::middleware('guest')->group(function (): void {
         Route::get('/ingresar', Login::class)->name('login');
     });
 
-    Route::get('/soporte/acceso/{token}', SupportEntryController::class)->name('support.enter');
     Route::post('/salir', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
     Route::middleware(['auth', 'license'])->group(function (): void {

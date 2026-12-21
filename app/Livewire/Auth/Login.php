@@ -40,6 +40,13 @@ final class Login extends Component
             ]);
         }
 
+        if (auth()->user()?->isSupport()) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'email' => 'Correo o contraseña incorrectos, o la cuenta está inactiva.',
+            ]);
+        }
+
         session()->regenerate();
         auth()->user()?->forceFill(['last_login_at' => now()])->save();
         $this->redirect('/', navigate: false);

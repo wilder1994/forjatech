@@ -8,7 +8,7 @@
 <body class="grid min-h-screen place-items-center font-sans">
     <div class="card max-w-md p-6 text-center">
         <h1 class="font-display text-3xl">Licencia cerrada</h1>
-        <p class="mt-2 text-sm text-mute">{{ $tenant->name }} no tiene la licencia vigente. Soporte puede entrar para reactivarla.</p>
+        <p class="mt-2 text-sm text-mute">{{ $tenant->name }} no tiene la licencia vigente. La licencia se administra desde WCodex.</p>
         <form method="post" action="{{ url('/salir') }}" class="mt-4">@csrf<button class="btn-gold">Salir</button></form>
     </div>
 </body>

@@ -6,7 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Stancl\Tenancy\Exceptions\NotASubdomainException;
+use Stancl\Tenancy\Exceptions\TenantCouldNotBeIdentifiedOnDomainException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -31,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->render(function (NotASubdomainException $exception, Request $request) {
+        $exceptions->render(function (TenantCouldNotBeIdentifiedOnDomainException $exception, Request $request) {
             return response()->view('errors.unknown-host', ['host' => $request->getHost()], 404);
         });
     })->create();

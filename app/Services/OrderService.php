@@ -129,7 +129,7 @@ final class OrderService
 
     public function deleteDocument(Order $order, OrderDocument $document, User $actor): void
     {
-        if (! $actor->isSupport()) {
+        if (! $actor->canManageModule('orders')) {
             abort(403);
         }
 

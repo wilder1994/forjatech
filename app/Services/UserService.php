@@ -67,18 +67,6 @@ final class UserService
         });
     }
 
-    public function createSupport(string $email, string $password): User
-    {
-        return User::query()->create([
-            'name' => 'Soporte',
-            'email' => mb_strtolower($email),
-            'password' => $password,
-            'role' => UserRole::Admin,
-            'is_support' => true,
-            'is_active' => true,
-        ]);
-    }
-
     private function guardLastAdmin(User $user): void
     {
         $others = User::query()

@@ -151,7 +151,7 @@ final class Workshop extends Component
         }
 
         $binary = base64_decode(substr($data, 22), true);
-        if ($binary === false || strlen($binary) < 32 || strlen($binary) > 4 * 1024 * 1024) {
+        if ($binary === false || strlen($binary) < 32 || strlen($binary) > 16 * 1024 * 1024) {
             return;
         }
 
@@ -200,18 +200,6 @@ final class Workshop extends Component
         $this->notice = 'Registro eliminado.';
     }
 
-    public function saveLicense(): void
-    {
-        abort_unless(auth()->user()?->isSupport(), 403);
-        $tenant = tenant();
-        abort_unless($tenant instanceof Tenant, 404);
-        $tenant->update([
-            'status' => $this->license_status,
-            'license_ends_at' => $this->license_ends_at ?: null,
-        ]);
-        $this->notice = 'Licencia actualizada.';
-    }
-
     public function importWorkbook(LegacyWorkbookImporter $importer): void
     {
         $this->authorizeManage('settings');
@@ -233,7 +221,6 @@ final class Workshop extends Component
             'calibers' => Caliber::query()->orderBy('name')->get(),
             'procedures' => Procedure::query()->orderBy('name')->get(),
             'canManage' => auth()->user()->canManageModule('settings'),
-            'isSupport' => auth()->user()->isSupport(),
             'tenant' => tenant(),
         ]);
     }
