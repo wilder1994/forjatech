@@ -42,6 +42,7 @@ Route::middleware([
         Route::get('/ordenes', OrderBoard::class)->middleware('module:orders')->name('orders.index');
         Route::get('/ordenes/nueva', OrderEditor::class)->middleware('module:orders')->name('orders.create');
         Route::get('/ordenes/{order}/editar', OrderEditor::class)->middleware('module:orders')->name('orders.edit');
+        Route::get('/ordenes/pdf-pendiente/{index}', [DocumentController::class, 'pending'])->whereNumber('index')->middleware('module:orders')->name('orders.document.pending');
         Route::get('/ordenes/documentos/{document}', DocumentController::class)->middleware('module:orders')->name('orders.document');
         Route::get('/indumil', IndumilReport::class)->middleware('module:indumil')->name('indumil');
         Route::get('/indumil/pdf', IndumilPdfController::class)->middleware('module:indumil')->name('indumil.pdf');

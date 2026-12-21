@@ -207,7 +207,7 @@
                     <div class="flex items-center gap-2 text-sm">
                         <span class="bg-brass px-1.5 py-0.5 text-[11px] font-bold text-ink">PDF</span>
                         <span class="min-w-0 flex-1 truncate">{{ $document->kind === \App\Enums\DocumentKind::Salvoconducto ? $document->original_name.' · salvoconducto' : $document->original_name }}</span>
-                        <button type="button" class="btn-ghost" wire:click="showPreview(@js($document->original_name))">Ver</button>
+                        <button type="button" class="btn-ghost" wire:click="showPreviewDocument({{ $document->id }})">Ver</button>
                         <a class="btn-ghost" href="{{ route('orders.document', $document) }}">Descargar</a>
                         @if ($canDeleteDocuments)
                             <button type="button" class="text-xs text-red-300" wire:click="deleteDocument({{ $document->id }})">Eliminar</button>
@@ -218,7 +218,7 @@
                     <div class="flex items-center gap-2 text-sm">
                         <span class="bg-brass px-1.5 py-0.5 text-[11px] font-bold text-ink">PDF</span>
                         <span class="min-w-0 flex-1 truncate">{{ $staged['salvo'] ? $staged['name'].' · salvoconducto' : $staged['name'] }}</span>
-                        <button type="button" class="btn-ghost" wire:click="showPreview(@js($staged['name']))">Ver</button>
+                        <button type="button" class="btn-ghost" wire:click="showPreviewStaged({{ $index }})">Ver</button>
                         <button type="button" class="btn-ghost" wire:click="downloadStaged({{ $index }})">Descargar</button>
                         @if ($canDeleteDocuments)
                             <button type="button" class="text-xs text-red-300" wire:click="deleteStaged({{ $index }})">Eliminar</button>
@@ -227,8 +227,11 @@
                 @endforeach
             </div>
             <p class="text-xs text-mute">Ver y descargar para todos. Eliminar requiere permiso de órdenes.</p>
-            @if ($previewName)
-                <div class="border border-line p-3 text-sm font-semibold">{{ $previewName }}</div>
+            @if ($previewUrl)
+                <div class="space-y-2">
+                    <div class="text-sm font-semibold">{{ $previewName }}</div>
+                    <iframe class="pdf-frame" src="{{ $previewUrl }}" title="{{ $previewName }}"></iframe>
+                </div>
             @endif
         </section>
     </div>

@@ -145,7 +145,7 @@ final class OrderService
 
     private function persistDocument(Order $order, string $path, DocumentKind $kind, string $displayName, int $size, string $observation, bool $duringProcess): OrderDocument
     {
-        $name = trim($displayName) !== '' ? trim($displayName) : ($kind === DocumentKind::Salvoconducto ? 'Salvoconducto.pdf' : 'documento.pdf');
+        $name = trim($displayName) !== '' ? trim($displayName) : 'documento.pdf';
         $document = $order->documents()->create([
             'kind' => $kind,
             'path' => $path,

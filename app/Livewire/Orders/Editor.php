@@ -116,6 +116,8 @@ final class Editor extends Component
 
     public ?string $previewName = null;
 
+    public string $previewUrl = '';
+
     public string $new_document_type = 'cc';
 
     public string $new_document_number = '';
@@ -403,13 +405,15 @@ final class Editor extends Component
             'pdfUpload.required' => 'Seleccione un PDF.',
         ]);
 
-        $name = trim($this->pdfName) !== '' ? trim($this->pdfName) : ($salvo ? 'Salvoconducto.pdf' : 'documento.pdf');
+        $original = trim((string) $this->pdfUpload->getClientOriginalName());
+        $name = trim($this->pdfName) !== '' ? trim($this->pdfName) : ($original !== '' ? $original : 'documento.pdf');
         $note = trim($this->pdfNote);
         $kind = $salvo ? DocumentKind::Salvoconducto : DocumentKind::Orden;
 
         if ($this->orderId) {
             $order = Order::query()->findOrFail($this->orderId);
-            $orders->storeDocument($order, $this->pdfUpload, $kind, $name, $note, true);
+            $document = $orders->storeDocument($order, $this->pdfUpload, $kind, $name, $note, true);
+            $this->previewUrl = route('orders.document', $document).'?ver=1';
         } else {
             $path = $this->pdfUpload->store('ordenes/tmp/'.auth()->id(), 'local');
             $this->stagedPdfs[] = [
@@ -423,6 +427,8 @@ final class Editor extends Component
                 'user' => (string) auth()->user()->name,
                 'action' => $this->pdfSummary(false, $name, $salvo, $note),
             ];
+            $this->rememberStaged();
+            $this->previewUrl = url('/ordenes/pdf-pendiente/'.(count($this->stagedPdfs) - 1));
         }
 
         $this->previewName = $name;
@@ -451,6 +457,9 @@ final class Editor extends Component
         Storage::disk('local')->delete($staged['path']);
         unset($this->stagedPdfs[$index]);
         $this->stagedPdfs = array_values($this->stagedPdfs);
+        $this->rememberStaged();
+        $this->previewUrl = '';
+        $this->previewName = null;
         $this->draftHistory[] = [
             'at' => now()->format('d/m/Y H:i'),
             'user' => (string) auth()->user()->name,
@@ -513,6 +522,7 @@ final class Editor extends Component
             );
         }
         $this->stagedPdfs = [];
+        session()->forget('order_staged_pdfs');
 
         session()->flash('ok', 'Orden '.$order->code().' guardada.');
         $this->redirect(route('orders.edit', $order, false), navigate: false);
@@ -565,9 +575,28 @@ final class Editor extends Component
         ]);
     }
 
-    public function showPreview(string $name): void
+    public function showPreviewDocument(int $documentId): void
     {
-        $this->previewName = $name;
+        $this->authorizeView('orders');
+        $document = OrderDocument::query()->findOrFail($documentId);
+        abort_unless($this->orderId && (int) $document->order_id === (int) $this->orderId, 404);
+        $this->previewName = $document->original_name;
+        $this->previewUrl = route('orders.document', $document).'?ver=1';
+    }
+
+    public function showPreviewStaged(int $index): void
+    {
+        $this->authorizeView('orders');
+        $staged = $this->stagedPdfs[$index] ?? null;
+        abort_unless(is_array($staged), 404);
+        $this->rememberStaged();
+        $this->previewName = (string) $staged['name'];
+        $this->previewUrl = url('/ordenes/pdf-pendiente/'.$index);
+    }
+
+    private function rememberStaged(): void
+    {
+        session(['order_staged_pdfs' => $this->stagedPdfs]);
     }
 
     public function weaponLabel(Weapon $weapon): string
