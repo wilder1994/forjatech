@@ -7,6 +7,7 @@ use App\Http\Controllers\Tenant\ClientOrdersExportController;
 use App\Http\Controllers\Tenant\DocumentController;
 use App\Http\Controllers\Tenant\IndumilPdfController;
 use App\Http\Controllers\Tenant\ShopLogoController;
+use App\Http\Controllers\Tenant\SupportSsoController;
 use App\Livewire\Alerts\Inbox;
 use App\Livewire\Auth\Login;
 use App\Livewire\Catalog\Board as CatalogBoard;
@@ -31,6 +32,9 @@ Route::middleware([
         Route::get('/ingresar', Login::class)->name('login');
     });
 
+    Route::get('/soporte/acceso/{token}', SupportSsoController::class)
+        ->where('token', '[A-Za-z0-9._\\-]+')
+        ->name('support.sso');
     Route::post('/salir', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
     Route::middleware(['auth', 'license'])->group(function (): void {

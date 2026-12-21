@@ -129,6 +129,7 @@ final class Workshop extends Component
         }
 
         $shop->save();
+        app(\App\Services\WcodexBridge::class)->syncShop($shop->fresh());
         $audit->record('shop.updated', $shop, 'Datos del taller actualizados');
 
         if ($storedLogo) {

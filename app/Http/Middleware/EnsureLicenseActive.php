@@ -14,8 +14,9 @@ final class EnsureLicenseActive
     public function handle(Request $request, Closure $next): Response
     {
         $tenant = tenant();
+        $user = $request->user();
 
-        if ($tenant instanceof Tenant && ! $tenant->licenseIsOpen()) {
+        if ($tenant instanceof Tenant && ! $tenant->licenseIsOpen() && ! $user?->isSupport()) {
             return response()->view('license.locked', ['tenant' => $tenant], 403);
         }
 

@@ -9,6 +9,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans">
+@if (session('wcodex_support') && session('wcodex_return_url'))
+    <div class="flex items-center justify-between gap-3 bg-ink px-4 py-2 text-sm text-paper">
+        <span>Sesión de soporte WCodex</span>
+        <a href="{{ session('wcodex_return_url') }}" class="text-brass">Volver a WCodex</a>
+    </div>
+@endif
 @php
     $user = auth()->user();
     $nav = [

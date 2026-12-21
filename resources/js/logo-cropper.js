@@ -622,14 +622,24 @@ const registerLogoCropper = () => {
         },
 
         exportCanvas() {
-            const ratio = this.frameW / Math.max(1, this.frameH);
-            const long = 640;
-            const width = ratio >= 1 ? long : Math.max(1, Math.round(long * ratio));
-            const height = ratio >= 1 ? Math.max(1, Math.round(long / ratio)) : long;
+            const { scale } = this.metrics(this.stage);
+            const pixels = 1 / Math.max(scale, 0.0001);
+            let width = Math.max(1, Math.round(this.frameW * pixels));
+            let height = Math.max(1, Math.round(this.frameH * pixels));
+            const cap = 4096;
+            const longest = Math.max(width, height);
+            if (longest > cap) {
+                const fit = cap / longest;
+                width = Math.max(1, Math.round(width * fit));
+                height = Math.max(1, Math.round(height * fit));
+            }
             const out = document.createElement('canvas');
             out.width = width;
             out.height = height;
-            this.drawFilled(out.getContext('2d'), width, height);
+            const ctx = out.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            this.drawFilled(ctx, width, height);
 
             return out;
         },
