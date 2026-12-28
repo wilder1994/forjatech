@@ -38,6 +38,7 @@ Route::middleware([
     Route::post('/salir', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
     Route::middleware(['auth', 'license'])->group(function (): void {
+        Route::get('/session/ping', fn () => response()->noContent())->name('session.ping');
         Route::get('/', Dashboard::class)->middleware('module:dashboard')->name('dashboard');
         Route::get('/ordenes', OrderBoard::class)->middleware('module:orders')->name('orders.index');
         Route::get('/ordenes/nueva', OrderEditor::class)->middleware('module:orders')->name('orders.create');

@@ -29,9 +29,33 @@ return Application::configure(basePath: dirname(__DIR__))
             'module' => EnsureModuleAccess::class,
             'license' => EnsureLicenseActive::class,
         ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\RedirectExpiredSession::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (TenantCouldNotBeIdentifiedOnDomainException $exception, Request $request) {
             return response()->view('errors.unknown-host', ['host' => $request->getHost()], 404);
+        });
+        $redirectExpired = function (Request $request) {
+            if (\App\Support\Auth\ExpiredSession::wantsJson($request)) {
+                return response()->json(['message' => 'La sesión expiró. Inicia sesión nuevamente.'], 419);
+            }
+
+            \App\Support\Auth\ExpiredSession::rememberIntended($request);
+
+            return redirect()
+                ->guest(\App\Support\Auth\ExpiredSession::loginUrl($request))
+                ->with('status', 'La sesión expiró. Inicia sesión nuevamente.');
+        };
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, Request $request) use ($redirectExpired) {
+            return $redirectExpired($request);
+        });
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, Request $request) use ($redirectExpired) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            return $redirectExpired($request);
         });
     })->create();

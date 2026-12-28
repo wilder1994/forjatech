@@ -49,7 +49,12 @@ final class Login extends Component
 
         session()->regenerate();
         auth()->user()?->forceFill(['last_login_at' => now()])->save();
-        $this->redirect('/', navigate: false);
+        $intended = (string) session()->pull('url.intended', '/');
+        $host = parse_url($intended, PHP_URL_HOST);
+        if (is_string($host) && $host !== '' && strcasecmp($host, request()->getHost()) !== 0) {
+            $intended = '/';
+        }
+        $this->redirect($intended !== '' ? $intended : '/', navigate: false);
     }
 
     public function render()

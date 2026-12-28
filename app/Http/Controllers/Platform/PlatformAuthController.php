@@ -34,7 +34,13 @@ final class PlatformAuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect('/licencias');
+        $intended = (string) $request->session()->pull('url.intended', '/licencias');
+        $host = parse_url($intended, PHP_URL_HOST);
+        if (is_string($host) && $host !== '' && strcasecmp($host, $request->getHost()) !== 0) {
+            $intended = '/licencias';
+        }
+
+        return redirect()->to($intended !== '' ? $intended : '/licencias');
     }
 
     public function destroy(Request $request): RedirectResponse

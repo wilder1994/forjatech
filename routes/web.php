@@ -18,6 +18,7 @@ foreach (config('tenancy.central_domains') as $domain) {
             ->name('platform.logout');
 
         Route::middleware('auth:platform')->group(function (): void {
+            Route::get('/session/ping', fn () => response()->noContent())->name('platform.session.ping');
             Route::get('/licencias', [LicenseController::class, 'index'])->name('platform.licenses');
             Route::get('/licencias/nueva', [LicenseController::class, 'create'])->name('platform.licenses.create');
             Route::post('/licencias', [LicenseController::class, 'store'])->name('platform.licenses.store');
