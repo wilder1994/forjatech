@@ -74,7 +74,7 @@ class Order extends Model
 
     public function code(): string
     {
-        return str_pad((string) $this->number, 6, '0', STR_PAD_LEFT);
+        return (string) $this->number;
     }
 
     public function paidAmount(): float

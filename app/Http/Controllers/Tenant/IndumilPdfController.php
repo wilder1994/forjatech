@@ -31,9 +31,12 @@ final class IndumilPdfController extends Controller
             'procedure_id' => request('procedure_id'),
         ], $ids === [] ? null : $ids);
 
+        $shop = ShopSetting::current();
+
         $pdf = Pdf::loadView('pdf.indumil', [
             'orders' => $rows,
-            'shop' => ShopSetting::current()->trade_name,
+            'shop' => $shop->trade_name,
+            'logo' => $shop->logoDataUri(),
             'generated' => now()->locale('es')->isoFormat('D MMMM YYYY HH:mm'),
         ])->setPaper('letter', 'landscape');
 

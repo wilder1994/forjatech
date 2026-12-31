@@ -23,16 +23,50 @@
         </div>
         <button type="button" class="btn-ghost" wire:click="$toggle('filtersOpen')">Filtros @if ($activeFilters) ({{ $activeFilters }}) @endif</button>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap orders-grid">
         <table class="grid-table">
             <thead>
                 <tr>
-                    <th>Fecha</th><th>Orden</th><th>Cliente</th><th>Documento</th><th>Arma</th><th>Serie</th><th>Procedimiento</th><th>Valor</th><th>Estado</th>@if ($canManage)<th></th>@endif
+                    @foreach ($filterColumns as $column => $label)
+                        <th class="th-filter {{ in_array($column, ['valor', 'estado'], true) ? 'th-filter--end' : '' }}">
+                            <button type="button" class="th-filter-btn {{ isset($columnFilters[$column]) || $sort === $column ? 'is-on' : '' }}" wire:click="toggleColumnFilter('{{ $column }}')">
+                                <span>{{ $label }}</span>
+                                <span class="th-filter-caret" aria-hidden="true">▾</span>
+                            </button>
+                            @if ($openFilter === $column)
+                                <div class="th-menu" wire:click.stop wire:keydown.escape.window="closeColumnFilter">
+                                    <button type="button" class="th-menu-item" wire:click="sortColumn('{{ $column }}', 'asc')">Ordenar A a Z</button>
+                                    <button type="button" class="th-menu-item" wire:click="sortColumn('{{ $column }}', 'desc')">Ordenar Z a A</button>
+                                    <button type="button" class="th-menu-item" wire:click="clearColumnFilter">Quitar filtro</button>
+                                    <input class="field mt-2" wire:model.live.debounce.200ms="filterSearch" placeholder="Buscar">
+                                    <label class="th-check" wire:key="draft-all-{{ count($draftValues) }}-{{ count($columnOptions) }}">
+                                        <input type="checkbox" wire:click.prevent="toggleDraftAll" @checked(count($draftValues) === count($columnOptions) && $columnOptions !== [])>
+                                        <span>(Seleccionar todo)</span>
+                                    </label>
+                                    <div class="th-menu-list">
+                                        @foreach ($columnOptions as $option)
+                                            @if ($filterSearch === '' || str_contains(mb_strtolower($option['label']), mb_strtolower($filterSearch)))
+                                                <label class="th-check" wire:key="draft-{{ $column }}-{{ $option['value'] }}-{{ in_array($option['value'], $draftValues, true) ? '1' : '0' }}">
+                                                    <input type="checkbox" wire:click.prevent="toggleDraftValue({{ \Illuminate\Support\Js::from($option['value']) }})" @checked(in_array($option['value'], $draftValues, true))>
+                                                    <span>{{ $option['label'] }}</span>
+                                                </label>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                    <div class="th-menu-actions">
+                                        <button type="button" class="btn-ghost" wire:click="closeColumnFilter">Cancelar</button>
+                                        <button type="button" class="btn-gold" wire:click="applyColumnFilter">Aceptar</button>
+                                    </div>
+                                </div>
+                            @endif
+                        </th>
+                    @endforeach
+                    @if ($canManage)<th></th>@endif
                 </tr>
             </thead>
             <tbody>
             @forelse ($orders as $order)
-                <tr>
+                <tr class="{{ $order->status->rowClass() }}">
                     <td>{{ $order->ordered_at->format('d/m/Y') }}</td>
                     <td><a class="text-brass" href="{{ url('/ordenes/'.$order->id.'/editar') }}">{{ $order->code() }}</a></td>
                     <td>{{ $order->client->name }}</td>
@@ -60,7 +94,9 @@
                 <div class="mb-4 flex items-center justify-between"><h2 class="font-display text-2xl">Filtros</h2><button class="btn-ghost" wire:click="$set('filtersOpen', false)">Cerrar</button></div>
                 <div class="grid gap-3 md:grid-cols-2">
                     <label><span class="label">Estado</span><select class="field" wire:model="status"><option value="">Todos</option>@foreach ($statuses as $item)<option value="{{ $item->value }}">{{ $item->label() }}</option>@endforeach</select></label>
+                    <label><span class="label">Año</span><select class="field" wire:model="year"><option value="">Todos</option>@for ($y = now()->year; $y >= now()->year - 4; $y--)<option value="{{ $y }}">{{ $y }}</option>@endfor</select></label>
                     <label><span class="label">Mes</span><select class="field" wire:model="month"><option value="">Todos</option>@foreach ($months as $n => $name)<option value="{{ $n }}">{{ $name }}</option>@endforeach</select></label>
+                    <label class="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" wire:model="exclude_anulado" value="1"> Ocultar anuladas</label>
                     <label><span class="label">Desde</span><input type="date" class="field" wire:model="from"></label>
                     <label><span class="label">Hasta</span><input type="date" class="field" wire:model="to"></label>
                     <label><span class="label">Clase</span><select class="field" wire:model="weapon_class_id"><option value="">Todas</option>@foreach ($classes as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach</select></label>

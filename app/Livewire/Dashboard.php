@@ -38,6 +38,7 @@ final class Dashboard extends Component
                 'procedures' => $snapshot->procedures,
             ],
             'canOrders' => auth()->user()->canViewModule('orders'),
+            'canClients' => auth()->user()->canViewModule('clients'),
         ]);
     }
 }

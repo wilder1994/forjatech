@@ -6,6 +6,7 @@ namespace App\Livewire\Orders;
 
 use App\Contracts\Repositories\CatalogItemRepository;
 use App\Contracts\Repositories\ClientRepository;
+use App\Contracts\Repositories\OrderRepository;
 use App\Enums\CatalogCategory;
 use App\Enums\ClientDocumentType;
 use App\Enums\DocumentKind;
@@ -25,6 +26,7 @@ use App\Services\ClientService;
 use App\Services\OrderService;
 use App\Services\WeaponService;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -37,6 +39,10 @@ final class Editor extends Component
     use WithFileUploads;
 
     public ?int $orderId = null;
+
+    public string $orderNumber = '';
+
+    public string $suggestedOrderNumber = '';
 
     public bool $readonly = false;
 
@@ -106,6 +112,10 @@ final class Editor extends Component
 
     public $pdfUpload = null;
 
+    public bool $pdfModalOpen = false;
+
+    public bool $pdfNameInvalid = false;
+
     /** @var list<array{path: string, name: string, salvo: bool, note: string}> */
     public array $stagedPdfs = [];
 
@@ -136,7 +146,7 @@ final class Editor extends Component
 
     public string $notice = '';
 
-    public function mount(?Order $order = null): void
+    public function mount(?Order $order = null, ?OrderRepository $orders = null): void
     {
         $this->authorizeView('orders');
         $this->readonly = ! auth()->user()->canManageModule('orders');
@@ -144,6 +154,7 @@ final class Editor extends Component
         $this->payDate = now()->toDateString();
 
         if (! $order?->exists) {
+            $this->suggestOrderNumber($orders ?? app(OrderRepository::class));
             $this->draftHistory[] = [
                 'at' => now()->format('d/m/Y H:i'),
                 'user' => (string) auth()->user()->name,
@@ -155,6 +166,7 @@ final class Editor extends Component
 
         $order->load(['items', 'payments', 'documents', 'client', 'weapon.weaponClass', 'weapon.brand', 'weapon.caliber']);
         $this->orderId = $order->id;
+        $this->orderNumber = $order->code();
         $this->ordered_at = $order->ordered_at->toDateString();
         $this->promised_at = $order->promised_at?->toDateString() ?? '';
         $this->delivered_at = $order->delivered_at?->toDateString() ?? '';
@@ -180,6 +192,15 @@ final class Editor extends Component
             'reference' => (string) $payment->reference,
             'notes' => (string) $payment->notes,
         ])->all();
+    }
+
+    public function updatedOrderedAt(OrderRepository $orders): void
+    {
+        if ($this->orderId) {
+            return;
+        }
+
+        $this->suggestOrderNumber($orders);
     }
 
     public function updatedClientQuery(): void
@@ -394,7 +415,63 @@ final class Editor extends Component
         $this->weaponReady = false;
     }
 
-    public function stagePdf(bool $salvo, OrderService $orders): void
+    public function updatedPdfUpload(): void
+    {
+        if ($this->pdfUpload === null) {
+            return;
+        }
+
+        $this->authorizeManage('orders');
+
+        try {
+            $this->validate([
+                'pdfUpload' => ['required', 'file', 'mimes:pdf', 'max:20480'],
+            ], [
+                'pdfUpload.required' => 'Seleccione un PDF.',
+                'pdfUpload.mimes' => 'El archivo debe ser PDF.',
+                'pdfUpload.max' => 'El PDF supera el tamaño permitido.',
+            ]);
+        } catch (ValidationException $exception) {
+            $this->resetPdfDraft();
+            throw $exception;
+        }
+
+        $this->pdfName = '';
+        $this->pdfNote = '';
+        $this->pdfNameInvalid = false;
+        $this->pdfModalOpen = true;
+        $this->closePreview();
+    }
+
+    public function updatedPdfName(): void
+    {
+        if (trim($this->pdfName) !== '') {
+            $this->pdfNameInvalid = false;
+        }
+    }
+
+    public function cancelPdf(): void
+    {
+        $this->resetPdfDraft();
+    }
+
+    public function savePdf(OrderService $orders): void
+    {
+        $this->persistPdf($orders, false);
+    }
+
+    public function renamePdf(OrderService $orders): void
+    {
+        if (trim($this->pdfName) === '') {
+            $this->pdfNameInvalid = true;
+
+            return;
+        }
+
+        $this->persistPdf($orders, true);
+    }
+
+    private function persistPdf(OrderService $orders, bool $rename): void
     {
         $this->authorizeManage('orders');
         $this->validate([
@@ -404,35 +481,39 @@ final class Editor extends Component
         ]);
 
         $original = trim((string) $this->pdfUpload->getClientOriginalName());
-        $name = trim($this->pdfName) !== '' ? trim($this->pdfName) : ($original !== '' ? $original : 'documento.pdf');
+        $original = $original !== '' ? $original : 'documento.pdf';
+        $typed = trim($this->pdfName);
+
+        if ($rename && $typed === '') {
+            $this->pdfNameInvalid = true;
+
+            return;
+        }
+
+        $name = $rename ? $typed : $original;
         $note = trim($this->pdfNote);
-        $kind = $salvo ? DocumentKind::Salvoconducto : DocumentKind::Orden;
+        $kind = DocumentKind::Orden;
 
         if ($this->orderId) {
             $order = Order::query()->findOrFail($this->orderId);
-            $document = $orders->storeDocument($order, $this->pdfUpload, $kind, $name, $note, true);
-            $this->previewUrl = route('orders.document', $document).'?ver=1';
+            $orders->storeDocument($order, $this->pdfUpload, $kind, $name, $note, true);
         } else {
             $path = $this->pdfUpload->store('ordenes/tmp/'.auth()->id(), 'local');
             $this->stagedPdfs[] = [
                 'path' => $path,
                 'name' => $name,
-                'salvo' => $salvo,
+                'salvo' => false,
                 'note' => $note,
             ];
             $this->draftHistory[] = [
                 'at' => now()->format('d/m/Y H:i'),
                 'user' => (string) auth()->user()->name,
-                'action' => $this->pdfSummary(false, $name, $salvo, $note),
+                'action' => $this->pdfSummary(false, $name, false, $note),
             ];
             $this->rememberStaged();
-            $this->previewUrl = url('/ordenes/pdf-pendiente/'.(count($this->stagedPdfs) - 1));
         }
 
-        $this->previewName = $name;
-        $this->pdfUpload = null;
-        $this->pdfName = '';
-        $this->pdfNote = '';
+        $this->resetPdfDraft();
     }
 
     public function deleteDocument(int $documentId, OrderService $orders): void
@@ -487,17 +568,24 @@ final class Editor extends Component
         if ($this->fichaPaidOff()) {
             return;
         }
-        $this->validate([
+        $rules = [
             'ordered_at' => ['required', 'date'],
             'client_id' => ['required', 'integer'],
             'weapon_id' => ['required', 'integer'],
             'status' => ['required'],
-        ], [
+        ];
+        if (! $this->orderId) {
+            $rules['orderNumber'] = ['required', 'regex:/^\d{1,10}$/'];
+        }
+        $this->validate($rules, [
             'client_id.required' => 'Seleccione un cliente.',
             'weapon_id.required' => 'Seleccione el arma.',
+            'orderNumber.required' => 'Indique el número de orden.',
+            'orderNumber.regex' => 'Indique un número de orden válido.',
         ]);
 
         $order = $orders->save([
+            'number' => $this->orderId ? null : (int) $this->orderNumber,
             'ordered_at' => $this->ordered_at,
             'promised_at' => $this->promised_at,
             'delivered_at' => $this->delivered_at,
@@ -598,6 +686,15 @@ final class Editor extends Component
         $this->previewName = null;
     }
 
+    private function resetPdfDraft(): void
+    {
+        $this->pdfUpload = null;
+        $this->pdfName = '';
+        $this->pdfNote = '';
+        $this->pdfModalOpen = false;
+        $this->pdfNameInvalid = false;
+    }
+
     private function rememberStaged(): void
     {
         session(['order_staged_pdfs' => $this->stagedPdfs]);
@@ -606,6 +703,23 @@ final class Editor extends Component
     public function weaponLabel(Weapon $weapon): string
     {
         return trim($weapon->summary().' · '.($weapon->permit_number ?: 's/n'));
+    }
+
+    public function displayOrderNumber(): string
+    {
+        $number = (int) preg_replace('/\D+/', '', $this->orderNumber);
+
+        return $number > 0 ? (string) $number : '';
+    }
+
+    private function suggestOrderNumber(OrderRepository $orders): void
+    {
+        $year = (int) \Illuminate\Support\Carbon::parse($this->ordered_at !== '' ? $this->ordered_at : now())->year;
+        $next = (string) $orders->nextNumber($year);
+        if ($this->orderNumber === '' || $this->orderNumber === $this->suggestedOrderNumber) {
+            $this->orderNumber = $next;
+        }
+        $this->suggestedOrderNumber = $next;
     }
 
     private function fichaPaidOff(): bool

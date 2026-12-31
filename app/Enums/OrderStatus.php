@@ -31,6 +31,11 @@ enum OrderStatus: string
         };
     }
 
+    public function rowClass(): string
+    {
+        return 'order-row order-row--'.$this->value;
+    }
+
     /**
      * @return list<self>
      */

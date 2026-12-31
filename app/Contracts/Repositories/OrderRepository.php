@@ -39,4 +39,12 @@ interface OrderRepository
     public function forClient(Client $client, array $filters, ?array $ids = null): Collection;
 
     public function nextNumber(int $year): int;
+
+    public function numberTaken(int $year, int $number): bool;
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return list<array{value: string, label: string}>
+     */
+    public function columnValues(array $filters, string $column): array;
 }

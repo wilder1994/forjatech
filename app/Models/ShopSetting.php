@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class ShopSetting extends Model
 {
@@ -28,5 +29,16 @@ class ShopSetting extends Model
             'trade_name' => (string) (tenant('name') ?: 'Armería'),
             'tagline' => (string) (tenant('tagline') ?: 'Especializados en recubrimiento cerámico Cerakote'),
         ]);
+    }
+
+    public function logoDataUri(): ?string
+    {
+        if (! $this->logo_path || ! Storage::disk('local')->exists($this->logo_path)) {
+            return null;
+        }
+
+        $mime = Storage::disk('local')->mimeType($this->logo_path) ?: 'image/png';
+
+        return 'data:'.$mime.';base64,'.base64_encode((string) Storage::disk('local')->get($this->logo_path));
     }
 }

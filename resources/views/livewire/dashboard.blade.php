@@ -6,11 +6,25 @@
 <div class="space-y-3" id="ft-dashboard" data-payload="{{ $payload }}">
     <div class="flex flex-col gap-2 lg:flex-row lg:items-end">
         <div class="grid flex-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
-            <div class="stat"><div><div class="text-[11px] uppercase text-mute">Órdenes {{ $snapshot->year }}</div><div class="font-display text-2xl leading-none">{{ $snapshot->ordersTotal }}</div></div></div>
-            <div class="stat border-emerald-900/50"><div><div class="text-[11px] uppercase text-mute">Entregadas</div><div class="font-display text-2xl leading-none text-emerald-300">{{ $snapshot->delivered }}</div></div></div>
-            <div class="stat border-amber-900/40"><div><div class="text-[11px] uppercase text-mute">En proceso</div><div class="font-display text-2xl leading-none text-amber-300">{{ $snapshot->inProgress }}</div></div></div>
-            <div class="stat border-red-900/40"><div><div class="text-[11px] uppercase text-mute">Pendientes</div><div class="font-display text-2xl leading-none text-red-300">{{ $snapshot->pending }}</div></div></div>
-            <div class="stat"><div><div class="text-[11px] uppercase text-mute">Clientes</div><div class="font-display text-2xl leading-none">{{ $snapshot->clients }}</div></div></div>
+            @php
+                $orderQuery = ['year' => $snapshot->year, 'exclude_anulado' => '1'];
+            @endphp
+            @if ($canOrders)
+                <a class="stat stat-link" href="{{ url('/ordenes').'?'.http_build_query($orderQuery) }}"><div><div class="text-[11px] uppercase text-mute">Órdenes {{ $snapshot->year }}</div><div class="font-display text-2xl leading-none">{{ $snapshot->ordersTotal }}</div></div></a>
+                <a class="stat stat-link border-emerald-900/50" href="{{ url('/ordenes').'?'.http_build_query($orderQuery + ['status' => 'entregado']) }}"><div><div class="text-[11px] uppercase text-mute">Entregadas</div><div class="font-display text-2xl leading-none text-emerald-300">{{ $snapshot->delivered }}</div></div></a>
+                <a class="stat stat-link border-amber-900/40" href="{{ url('/ordenes').'?'.http_build_query($orderQuery + ['status' => 'en_proceso']) }}"><div><div class="text-[11px] uppercase text-mute">En proceso</div><div class="font-display text-2xl leading-none text-amber-300">{{ $snapshot->inProgress }}</div></div></a>
+                <a class="stat stat-link border-red-900/40" href="{{ url('/ordenes').'?'.http_build_query($orderQuery + ['status' => 'pendiente']) }}"><div><div class="text-[11px] uppercase text-mute">Pendientes</div><div class="font-display text-2xl leading-none text-red-300">{{ $snapshot->pending }}</div></div></a>
+            @else
+                <div class="stat"><div><div class="text-[11px] uppercase text-mute">Órdenes {{ $snapshot->year }}</div><div class="font-display text-2xl leading-none">{{ $snapshot->ordersTotal }}</div></div></div>
+                <div class="stat border-emerald-900/50"><div><div class="text-[11px] uppercase text-mute">Entregadas</div><div class="font-display text-2xl leading-none text-emerald-300">{{ $snapshot->delivered }}</div></div></div>
+                <div class="stat border-amber-900/40"><div><div class="text-[11px] uppercase text-mute">En proceso</div><div class="font-display text-2xl leading-none text-amber-300">{{ $snapshot->inProgress }}</div></div></div>
+                <div class="stat border-red-900/40"><div><div class="text-[11px] uppercase text-mute">Pendientes</div><div class="font-display text-2xl leading-none text-red-300">{{ $snapshot->pending }}</div></div></div>
+            @endif
+            @if ($canClients)
+                <a class="stat stat-link" href="{{ url('/clientes').'?'.http_build_query(['active' => '1']) }}"><div><div class="text-[11px] uppercase text-mute">Clientes</div><div class="font-display text-2xl leading-none">{{ $snapshot->clients }}</div></div></a>
+            @else
+                <div class="stat"><div><div class="text-[11px] uppercase text-mute">Clientes</div><div class="font-display text-2xl leading-none">{{ $snapshot->clients }}</div></div></div>
+            @endif
         </div>
         <label class="mb-1 block w-28 shrink-0">
             <span class="sr-only">Año</span>

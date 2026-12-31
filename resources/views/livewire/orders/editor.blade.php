@@ -1,7 +1,7 @@
 <div>
     <div class="mb-3 flex items-center justify-between gap-3">
         <a href="{{ url('/ordenes') }}" class="text-xs uppercase tracking-wide text-mute">Volver al listado</a>
-        <h1 class="font-display text-2xl tracking-wide">{{ $order ? 'Orden '.$order->code() : 'Nueva orden' }}</h1>
+        <h1 class="font-display text-2xl tracking-wide">Orden {{ $order ? $order->code() : $this->displayOrderNumber() }}</h1>
     </div>
     @if (session('ok'))<div class="flash">{{ session('ok') }}</div>@endif
     @if ($notice)<div class="flash">{{ $notice }}</div>@endif
@@ -12,7 +12,11 @@
             <div class="order-head">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-semibold text-mute">Orden:</span>
-                    <span class="text-sm">{{ $order ? $order->code() : 'Nueva' }}</span>
+                    @if (! $order && ! $readonly)
+                        <input class="field order-number-field" wire:model.live="orderNumber" inputmode="numeric" maxlength="10" @disabled($readonly)>
+                    @else
+                        <span class="text-sm">{{ $order ? $order->code() : $this->displayOrderNumber() }}</span>
+                    @endif
                 </div>
                 <label class="flex items-center justify-center gap-2">
                     <span class="text-xs font-semibold text-mute">Estado:</span>
@@ -187,55 +191,78 @@
         </section>
 
         <section class="card pdf-panel {{ $order ? 'pdf-panel--match' : '' }} p-3">
-            <p class="text-xs text-mute">Varios PDF. Cada uno se nombra o se marca como salvoconducto.</p>
             @unless ($readonly)
                 <label class="drop-pdf">
-                    @if ($pdfUpload)
-                        {{ $pdfUpload->getClientOriginalName() }}
-                    @else
-                        Seleccione, pegue o arrastre PDF
-                    @endif
+                    Seleccione, pegue o arrastre PDF
                     <input type="file" accept="application/pdf,.pdf" class="logo-file" wire:model.live="pdfUpload">
                 </label>
                 <div class="text-xs text-mute" wire:loading wire:target="pdfUpload">Cargando PDF…</div>
-                @if ($pdfUpload)
-                    <div class="space-y-2">
-                        <input class="field" wire:model="pdfName" placeholder="Nombre del PDF">
-                        <textarea class="field" rows="2" wire:model="pdfNote" placeholder="Observación (opcional)"></textarea>
-                        <div class="flex gap-2">
-                            <button type="button" class="btn-ghost" wire:click="stagePdf(false)">Nombrar PDF</button>
-                            <button type="button" class="btn-ghost" wire:click="stagePdf(true)">Es salvoconducto</button>
-                        </div>
-                    </div>
-                @endif
             @endunless
-            <div class="space-y-2">
+            <div class="pdf-list">
                 @foreach ($order?->documents ?? [] as $document)
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="bg-brass px-1.5 py-0.5 text-[11px] font-bold text-ink">PDF</span>
-                        <span class="min-w-0 flex-1 truncate">{{ $document->kind === \App\Enums\DocumentKind::Salvoconducto ? $document->original_name.' · salvoconducto' : $document->original_name }}</span>
-                        <button type="button" class="btn-ghost" wire:click="showPreviewDocument({{ $document->id }})">Ver</button>
-                        <a class="btn-ghost" href="{{ route('orders.document', $document) }}">Descargar</a>
+                    <div class="pdf-item">
+                        <svg class="pdf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path d="M7 3.75h6.5L19 9.25V20.25A1.75 1.75 0 0 1 17.25 22H7A1.75 1.75 0 0 1 5.25 20.25V5.5A1.75 1.75 0 0 1 7 3.75Z"/>
+                            <path d="M13.5 3.75V9.25H19"/>
+                            <path d="M8.5 13.25h7M8.5 16.5h5"/>
+                        </svg>
+                        <span class="pdf-item-name">{{ $document->original_name }}</span>
+                        <button type="button" class="pdf-action" wire:click="showPreviewDocument({{ $document->id }})">Ver</button>
+                        <a class="pdf-action" href="{{ route('orders.document', $document) }}">Descargar</a>
                         @if ($canDeleteDocuments)
-                            <button type="button" class="text-xs text-red-300" wire:click="deleteDocument({{ $document->id }})">Eliminar</button>
+                            <button type="button" class="pdf-action pdf-action--danger" wire:click="deleteDocument({{ $document->id }})">Eliminar</button>
                         @endif
                     </div>
                 @endforeach
                 @foreach ($stagedPdfs as $index => $staged)
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="bg-brass px-1.5 py-0.5 text-[11px] font-bold text-ink">PDF</span>
-                        <span class="min-w-0 flex-1 truncate">{{ $staged['salvo'] ? $staged['name'].' · salvoconducto' : $staged['name'] }}</span>
-                        <button type="button" class="btn-ghost" wire:click="showPreviewStaged({{ $index }})">Ver</button>
-                        <button type="button" class="btn-ghost" wire:click="downloadStaged({{ $index }})">Descargar</button>
+                    <div class="pdf-item">
+                        <svg class="pdf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path d="M7 3.75h6.5L19 9.25V20.25A1.75 1.75 0 0 1 17.25 22H7A1.75 1.75 0 0 1 5.25 20.25V5.5A1.75 1.75 0 0 1 7 3.75Z"/>
+                            <path d="M13.5 3.75V9.25H19"/>
+                            <path d="M8.5 13.25h7M8.5 16.5h5"/>
+                        </svg>
+                        <span class="pdf-item-name">{{ $staged['name'] }}</span>
+                        <button type="button" class="pdf-action" wire:click="showPreviewStaged({{ $index }})">Ver</button>
+                        <button type="button" class="pdf-action" wire:click="downloadStaged({{ $index }})">Descargar</button>
                         @if ($canDeleteDocuments)
-                            <button type="button" class="text-xs text-red-300" wire:click="deleteStaged({{ $index }})">Eliminar</button>
+                            <button type="button" class="pdf-action pdf-action--danger" wire:click="deleteStaged({{ $index }})">Eliminar</button>
                         @endif
                     </div>
                 @endforeach
             </div>
-            <p class="text-xs text-mute">Ver y descargar para todos. Eliminar requiere permiso de órdenes.</p>
         </section>
     </div>
+
+    @if ($pdfModalOpen && $pdfUpload)
+        <div class="modal-back" wire:keydown.escape.window="cancelPdf">
+            <div class="modal pdf-name-modal" role="dialog" aria-modal="true" wire:click.stop>
+                <div class="pdf-file-row">
+                    <svg class="pdf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <path d="M7 3.75h6.5L19 9.25V20.25A1.75 1.75 0 0 1 17.25 22H7A1.75 1.75 0 0 1 5.25 20.25V5.5A1.75 1.75 0 0 1 7 3.75Z"/>
+                        <path d="M13.5 3.75V9.25H19"/>
+                        <path d="M8.5 13.25h7M8.5 16.5h5"/>
+                    </svg>
+                    <span class="pdf-item-name">{{ $pdfUpload->getClientOriginalName() }}</span>
+                </div>
+                <label class="block">
+                    <span class="text-xs text-mute">Nuevo nombre</span>
+                    <input class="field mt-1 {{ $pdfNameInvalid ? 'field-neon-error' : '' }}" wire:model.live="pdfName" placeholder="Nuevo nombre">
+                    @if ($pdfNameInvalid)
+                        <span class="pdf-name-error">Debe escribir un nombre.</span>
+                    @endif
+                </label>
+                <label class="block">
+                    <span class="text-xs text-mute">Observaciones (opcionales)</span>
+                    <textarea class="field mt-1" rows="2" wire:model="pdfNote" placeholder="Observaciones (opcionales)"></textarea>
+                </label>
+                <div class="pdf-name-actions">
+                    <button type="button" class="btn-ghost" wire:click="cancelPdf">Cancelar</button>
+                    <button type="button" class="btn-ghost" wire:click="renamePdf">Renombrar</button>
+                    <button type="button" class="btn-gold" wire:click="savePdf">Guardar</button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     @if ($previewUrl)
         <div class="modal-back" wire:click="closePreview" wire:keydown.escape.window="closePreview">
@@ -310,7 +337,7 @@
     @if ($historyOpen)
         <div class="modal-back"><div class="modal max-w-2xl">
             <div class="mb-3 flex items-center justify-between">
-                <h2 class="font-display text-xl">Historial · {{ $order ? 'orden '.$order->code() : 'nueva orden' }}</h2>
+                <h2 class="font-display text-xl">Historial · orden {{ $order ? $order->code() : $this->displayOrderNumber() }}</h2>
                 <button type="button" class="btn-ghost" wire:click="$set('historyOpen', false)">Cerrar</button>
             </div>
             <div class="order-scroll max-h-80" style="max-height: 20rem;">

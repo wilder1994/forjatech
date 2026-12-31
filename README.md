@@ -35,6 +35,27 @@ Publicado en [https://forjatech.wcodex.cloud](https://forjatech.wcodex.cloud). E
 
 En configuración, Logo y Header aceptan seleccionar, pegar o arrastrar una imagen. El recorte gira, hace zoom, cambia de forma (redondo, cuadrado, rombo, esquinas redondas) y estira el marco desde bordes y esquinas. El logo se sirve en `/marca/logo` y el header en `/marca/header`, que queda de fondo en la barra superior con la proporción del recorte.
 
+## Inicio
+
+Los indicadores del año abren el listado ya filtrado:
+
+- Órdenes, Entregadas, En proceso y Pendientes van a `/ordenes` con el año y sin anuladas.
+- Clientes abre `/clientes` con el listado de clientes activos.
+
+## Órdenes
+
+El número de orden se sugiere al crear, se puede cambiar solo en ese momento y después queda fijo. Se muestra sin ceros a la izquierda.
+
+Cada fila de la grilla toma el color del estado: pendiente `#FF5D5D`, en proceso `#F79646`, entregado `#92D050`, anulado `#3F3F46`.
+
+Los encabezados filtran como una tabla de Excel: ordenar, buscar y marcar valores. El pie pagina en español, con contraste sobre el tema oscuro.
+
+Al cargar un PDF se abre un modal para guardar con el nombre original o renombrarlo. Ver abre la vista previa en un modal. El listado muestra icono, nombre y las acciones Ver, Descargar y Eliminar.
+
+## Reporte INDUMIL
+
+El PDF del reporte incluye el logo del taller cuando está cargado en configuración.
+
 ## Entorno local (Laragon)
 
 1. Clonar el repo y copiar el entorno:

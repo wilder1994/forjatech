@@ -52,8 +52,24 @@ final class OrderService
             $orderedAt = \Illuminate\Support\Carbon::parse($data['ordered_at']);
 
             if ($creating) {
-                $order->number = $this->orders->nextNumber((int) $orderedAt->year);
-                $order->year = (int) $orderedAt->year;
+                $year = (int) $orderedAt->year;
+                $requested = (int) ($data['number'] ?? 0);
+                $number = $requested > 0 ? $requested : $this->orders->nextNumber($year);
+
+                if ($number < 1) {
+                    throw ValidationException::withMessages([
+                        'number' => 'Indique un número de orden válido.',
+                    ]);
+                }
+
+                if ($this->orders->numberTaken($year, $number)) {
+                    throw ValidationException::withMessages([
+                        'number' => 'Ese número de orden ya existe.',
+                    ]);
+                }
+
+                $order->number = $number;
+                $order->year = $year;
                 $order->created_by = $actor->id;
             }
 
