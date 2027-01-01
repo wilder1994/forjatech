@@ -253,8 +253,9 @@ const registerLogoCropper = () => {
             this.panX = 0;
             this.panY = 0;
             if (this.slot === 'header') {
-                this.frameW = 300;
-                this.frameH = 112;
+                const scale = this.baseScale(img);
+                this.frameW = img.naturalWidth * scale;
+                this.frameH = img.naturalHeight * scale;
                 this.shape = 'square';
             } else {
                 this.frameW = 220;
@@ -262,6 +263,11 @@ const registerLogoCropper = () => {
             }
             this.frameX = (this.stage - this.frameW) / 2;
             this.frameY = (this.stage - this.frameH) / 2;
+            this.clampFrame();
+            const frameInput = this.$el.querySelector('[data-crop="frame"]');
+            if (frameInput) {
+                frameInput.value = String(Math.round(this.frameW));
+            }
             state.shape = this.shape;
             this.open = true;
             this.$nextTick(() => this.setShape(this.shape));
@@ -309,9 +315,14 @@ const registerLogoCropper = () => {
             this.paint();
         },
 
+        minFrame() {
+            return this.slot === 'header' ? 12 : 48;
+        },
+
         clampFrame() {
-            this.frameW = Math.min(this.stage - 16, Math.max(48, this.frameW));
-            this.frameH = Math.min(this.stage - 16, Math.max(48, this.frameH));
+            const min = this.minFrame();
+            this.frameW = Math.min(this.stage - 16, Math.max(min, this.frameW));
+            this.frameH = Math.min(this.stage - 16, Math.max(min, this.frameH));
             this.frameX = Math.min(this.stage - 8 - this.frameW, Math.max(8, this.frameX));
             this.frameY = Math.min(this.stage - 8 - this.frameH, Math.max(8, this.frameY));
         },
@@ -338,11 +349,20 @@ const registerLogoCropper = () => {
             return stateOf(this).img;
         },
 
+        baseScale(img) {
+            const fit = this.stage * (this.slot === 'header' ? 0.9 : 0.62);
+            const edge = this.slot === 'header'
+                ? Math.max(img.naturalWidth, img.naturalHeight)
+                : Math.min(img.naturalWidth, img.naturalHeight);
+
+            return fit / Math.max(1, edge);
+        },
+
         metrics(pixelSize) {
             const img = this.image();
             const k = pixelSize / this.stage;
             const rad = (this.rotation * Math.PI) / 180;
-            const scale = ((this.stage * 0.62) / Math.min(img.naturalWidth, img.naturalHeight)) * this.zoom * k;
+            const scale = this.baseScale(img) * this.zoom * k;
             const c = Math.abs(Math.cos(rad));
             const s = Math.abs(Math.sin(rad));
 
@@ -588,17 +608,18 @@ const registerLogoCropper = () => {
                 let right = state.drag.right;
                 let top = state.drag.top;
                 let bottom = state.drag.bottom;
+                const min = this.minFrame();
                 if (state.drag.edges.includes('e')) {
-                    right = Math.max(left + 48, x);
+                    right = Math.max(left + min, x);
                 }
                 if (state.drag.edges.includes('w')) {
-                    left = Math.min(right - 48, x);
+                    left = Math.min(right - min, x);
                 }
                 if (state.drag.edges.includes('s')) {
-                    bottom = Math.max(top + 48, y);
+                    bottom = Math.max(top + min, y);
                 }
                 if (state.drag.edges.includes('n')) {
-                    top = Math.min(bottom - 48, y);
+                    top = Math.min(bottom - min, y);
                 }
                 this.frameX = left;
                 this.frameY = top;

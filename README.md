@@ -33,7 +33,9 @@ Publicado en [https://forjatech.wcodex.cloud](https://forjatech.wcodex.cloud). E
 
 ## Marca
 
-En configuración, Logo y Header aceptan seleccionar, pegar o arrastrar una imagen. El recorte gira, hace zoom, cambia de forma (redondo, cuadrado, rombo, esquinas redondas) y estira el marco desde bordes y esquinas. El logo se sirve en `/marca/logo` y el header en `/marca/header`, que queda de fondo en la barra superior con la proporción del recorte.
+En configuración, Logo y Header aceptan seleccionar, pegar o arrastrar una imagen. El recorte gira, hace zoom, cambia de forma (redondo, cuadrado, rombo, esquinas redondas) y estira el marco desde bordes y esquinas. El logo se sirve en `/marca/logo` y el header en `/marca/header`.
+
+Al cargar el header, el recorte muestra la imagen completa y el marco cubre todo el ancho. El archivo se guarda con los píxeles del recorte. La barra superior mantiene su alto y pinta esa misma imagen de fondo, sin un segundo recorte. Si el header actual se guardó antes, hay que volver a cargarlo para recuperar la resolución.
 
 ## Inicio
 
