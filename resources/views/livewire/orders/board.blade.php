@@ -1,11 +1,17 @@
 @php $months = [1=>'Enero',2=>'Febrero',3=>'Marzo',4=>'Abril',5=>'Mayo',6=>'Junio',7=>'Julio',8=>'Agosto',9=>'Septiembre',10=>'Octubre',11=>'Noviembre',12=>'Diciembre']; @endphp
 <div>
+    @if (session('ok'))<div class="flash">{{ session('ok') }}</div>@endif
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="font-display text-3xl tracking-wide">Órdenes de servicio</h1>
         </div>
         @if ($canManage)
-            <a class="btn-gold" href="{{ url('/ordenes/nueva') }}">Nueva orden</a>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="btn-ghost" wire:click="export">Exportar</button>
+                <button type="button" class="btn-ghost" wire:click="openImport">Importar</button>
+                <button type="button" class="btn-ghost" wire:click="downloadFormat">Formato</button>
+                <a class="btn-gold" href="{{ url('/ordenes/nueva') }}">Nueva orden</a>
+            </div>
         @endif
     </div>
     <div class="mb-3 flex flex-wrap gap-2">
@@ -108,6 +114,61 @@
                 <div class="mt-4 flex justify-end gap-2">
                     <button class="btn-ghost" wire:click="clearFilters">Limpiar</button>
                     <button class="btn-gold" wire:click="applyFilters">Aplicar</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($importOpen)
+        <div class="modal-back" data-order-import>
+            <div class="modal pdf-name-modal">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="font-display text-xl">Importar órdenes</h2>
+                    <button type="button" class="btn-ghost" wire:click="closeImport">Cerrar</button>
+                </div>
+                <label class="drop-pdf">
+                    Seleccione, pegue o arrastre Excel
+                    <input type="file" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="logo-file" wire:model.live="workbook">
+                </label>
+                <div class="text-xs text-mute" wire:loading wire:target="workbook,previewPaste">Leyendo archivo…</div>
+                @if ($errors->any())<p class="text-sm text-red-300">{{ $errors->first() }}</p>@endif
+            </div>
+        </div>
+    @endif
+
+    @if ($previewOpen)
+        <div class="modal-back">
+            <div class="modal import-preview-modal">
+                <div class="mb-3 flex items-center justify-between gap-3">
+                    <h2 class="font-display text-xl">Vista previa</h2>
+                    <div class="flex gap-2">
+                        <button type="button" class="btn-ghost" wire:click="closeImport">Cancelar</button>
+                        <button type="button" class="btn-gold" wire:click="loadImport">Cargar</button>
+                    </div>
+                </div>
+                @if ($importNotice)<p class="mb-2 text-sm text-mute">{{ $importNotice }}</p>@endif
+                <div class="import-preview">
+                    {{-- import-row--crear import-row--igual import-row--actualizar import-row--error --}}
+                    <table class="import-grid">
+                        <thead>
+                            <tr>
+                                @foreach (\App\Support\Orders\OrderSheet::HEADERS as $header)
+                                    <th>{{ $header }}</th>
+                                @endforeach
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($importRows as $row)
+                                <tr class="import-row import-row--{{ $row['kind'] }}">
+                                    @foreach ($row['cells'] as $index => $cell)
+                                        <td class="{{ in_array((int) $index, array_map('intval', $row['changed']), true) ? 'import-cell--changed' : '' }}">{{ $cell }}</td>
+                                    @endforeach
+                                    <td>{{ $row['observation'] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

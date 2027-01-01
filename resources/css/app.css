@@ -133,6 +133,42 @@
     .pdf-action--danger { color: #fca5a5; }
     .pdf-action--danger:hover { color: #fecaca; }
     .modal.pdf-name-modal { display: flex; width: min(440px, calc(100vw - 2rem)); max-width: 440px; flex-direction: column; gap: 0.85rem; }
+    .modal.import-preview-modal { display: flex; width: min(1180px, calc(100vw - 2rem)); max-width: 1180px; max-height: calc(100vh - 2rem); flex-direction: column; overflow: hidden; }
+    .import-preview { overflow: auto; max-height: min(68vh, 620px); }
+    .import-grid { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 11px; line-height: 16px; }
+    .import-grid th, .import-grid td { white-space: nowrap; padding: 2px 6px; height: 20px; text-align: left; }
+    .import-grid th { position: sticky; top: 0; z-index: 1; background: #16181e; color: #b7b1a6; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+    .import-row--crear td { background: #9ec9ea; color: #090a0d; }
+    .import-row--igual td { background: #b7e0a8; color: #090a0d; }
+    .import-row--actualizar td { background: #f6d889; color: #090a0d; }
+    .import-row--error td { background: #f3b6c4; color: #090a0d; }
+    .import-grid td.import-cell--changed {
+        border: 1px solid transparent;
+    }
+    .import-row--crear td.import-cell--changed {
+        background:
+            linear-gradient(#9ec9ea, #9ec9ea) padding-box,
+            linear-gradient(90deg, #1a6aa3, #6eb8ea, #0d4f80, #8eccf5, #1a6aa3) border-box;
+        box-shadow: 0 0 8px rgb(26 106 163 / .9), 0 0 16px rgb(13 79 128 / .5);
+    }
+    .import-row--igual td.import-cell--changed {
+        background:
+            linear-gradient(#b7e0a8, #b7e0a8) padding-box,
+            linear-gradient(90deg, #3d8a28, #8fd46e, #2a6b18, #b4e89a, #3d8a28) border-box;
+        box-shadow: 0 0 8px rgb(61 138 40 / .9), 0 0 16px rgb(42 107 24 / .5);
+    }
+    .import-row--actualizar td.import-cell--changed {
+        background:
+            linear-gradient(#f6d889, #f6d889) padding-box,
+            linear-gradient(90deg, #c9841a, #ffe08a, #b36b00, #ffd36a, #c9841a) border-box;
+        box-shadow: 0 0 8px rgb(201 132 26 / .9), 0 0 16px rgb(179 107 0 / .5);
+    }
+    .import-row--error td.import-cell--changed {
+        background:
+            linear-gradient(#f3b6c4, #f3b6c4) padding-box,
+            linear-gradient(90deg, #c43a58, #f08aa0, #9a2440, #f7b0c0, #c43a58) border-box;
+        box-shadow: 0 0 8px rgb(196 58 88 / .9), 0 0 16px rgb(154 36 64 / .5);
+    }
     .pdf-name-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
     .pdf-name-error { display: block; margin-top: 0.35rem; font-size: 12px; color: #ff6b6b; }
     .field.field-neon-error {

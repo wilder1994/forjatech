@@ -20,6 +20,12 @@ interface OrderRepository
      * @param  array<string, mixed>  $filters
      * @return Collection<int, Order>
      */
+    public function matching(array $filters): Collection;
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, Order>
+     */
     public function indumil(array $filters, ?array $ids = null): Collection;
 
     /**

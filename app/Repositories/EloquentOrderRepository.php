@@ -23,6 +23,11 @@ final class EloquentOrderRepository implements OrderRepository
             ->withQueryString();
     }
 
+    public function matching(array $filters): Collection
+    {
+        return $this->filtered($filters)->get();
+    }
+
     public function indumil(array $filters, ?array $ids = null): Collection
     {
         $query = $this->filtered($filters)->where('status', '!=', 'anulado');

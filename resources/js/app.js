@@ -1,6 +1,7 @@
 import './bootstrap';
 import './logo-cropper';
 import './order-pdf';
+import './order-import';
 
 const shell = document.querySelector('.shell');
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');

@@ -7,22 +7,29 @@ namespace App\Livewire\Orders;
 use App\Contracts\Repositories\OrderRepository;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Exports\OrderBoardExport;
+use App\Exports\OrderBoardTemplate;
 use App\Livewire\Concerns\AuthorizesModules;
 use App\Models\Brand;
 use App\Models\Caliber;
 use App\Models\Order;
 use App\Models\Procedure;
 use App\Models\WeaponClass;
+use App\Services\OrderImportService;
 use App\Services\OrderService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 #[Layout('layouts.app')]
 final class Board extends Component
 {
     use AuthorizesModules;
+    use WithFileUploads;
     use WithPagination;
 
     #[Url]
@@ -76,6 +83,17 @@ final class Board extends Component
 
     /** @var list<string> */
     public array $draftValues = [];
+
+    public bool $importOpen = false;
+
+    public bool $previewOpen = false;
+
+    public mixed $workbook = null;
+
+    /** @var list<array<string, mixed>> */
+    public array $importRows = [];
+
+    public string $importNotice = '';
 
     public function mount(): void
     {
@@ -191,6 +209,75 @@ final class Board extends Component
         $order = Order::query()->findOrFail($orderId);
         $orders->delete($order);
         session()->flash('ok', 'Orden '.$order->code().' eliminada.');
+    }
+
+    public function export(OrderRepository $orders): BinaryFileResponse
+    {
+        $this->authorizeManage('orders');
+
+        return Excel::download(
+            new OrderBoardExport($orders->matching($this->filters())),
+            'ordenes-servicio.xlsx',
+        );
+    }
+
+    public function downloadFormat(): BinaryFileResponse
+    {
+        $this->authorizeManage('orders');
+
+        return Excel::download(new OrderBoardTemplate(), 'formato-ordenes.xlsx');
+    }
+
+    public function openImport(): void
+    {
+        $this->authorizeManage('orders');
+        $this->reset(['workbook', 'importRows', 'importNotice']);
+        $this->previewOpen = false;
+        $this->importOpen = true;
+    }
+
+    public function closeImport(): void
+    {
+        $this->reset(['workbook', 'importRows', 'importNotice']);
+        $this->importOpen = false;
+        $this->previewOpen = false;
+    }
+
+    public function updatedWorkbook(OrderImportService $import): void
+    {
+        $this->authorizeManage('orders');
+        $this->validate([
+            'workbook' => ['required', 'file', 'mimes:xlsx,xlsm,xls', 'max:20480'],
+        ]);
+        $this->showPreview($import->previewFile($this->workbook));
+    }
+
+    public function previewPaste(string $text, OrderImportService $import): void
+    {
+        $this->authorizeManage('orders');
+        $this->showPreview($import->previewPaste($text));
+    }
+
+    public function loadImport(OrderImportService $import): void
+    {
+        $this->authorizeManage('orders');
+        $result = $import->apply($this->importRows, auth()->user());
+        $this->closeImport();
+        session()->flash(
+            'ok',
+            "Importación lista: {$result['created']} creadas, {$result['updated']} actualizadas, {$result['unchanged']} sin cambios, {$result['skipped']} omitidas.",
+        );
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     */
+    private function showPreview(array $rows): void
+    {
+        $this->importRows = $rows;
+        $this->importOpen = false;
+        $this->previewOpen = true;
+        $this->importNotice = $rows === [] ? 'El archivo no tiene filas para cargar.' : '';
     }
 
     public function render(OrderRepository $orders)

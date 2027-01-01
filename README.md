@@ -15,7 +15,7 @@ Taller de armería con licencia por tenant. Cada armería entra por su subdomini
 | --- | --- |
 | `/ingresar` | Acceso del personal |
 | `/` | Inicio |
-| `/ordenes` | Órdenes de servicio, ficha, abonos y PDF |
+| `/ordenes` | Órdenes de servicio, ficha, abonos, PDF, exportar, importar y formato Excel |
 | `/indumil` | Reporte INDUMIL |
 | `/clientes` | Directorio y ficha del cliente |
 | `/catalogo/{personalizacion\|mantenimiento\|reparacion}` | Catálogo de servicios |
@@ -51,6 +51,12 @@ Cada fila de la grilla toma el color del estado: pendiente `#FF5D5D`, en proceso
 Los encabezados filtran como una tabla de Excel: ordenar, buscar y marcar valores. El pie pagina en español, con contraste sobre el tema oscuro.
 
 Al cargar un PDF se abre un modal para guardar con el nombre original o renombrarlo. Ver abre la vista previa en un modal. El listado muestra icono, nombre y las acciones Ver, Descargar y Eliminar.
+
+Junto a Nueva orden están Exportar, Importar y Formato. Exportar descarga las órdenes del filtro actual. Formato descarga la plantilla vacía. Ambos usan 15 columnas: Fecha, Mes, Número de Orden, Número de Documento, Nombre / Razón Social, Clase de Arma, Marca, Calibre, Número de Permiso, Número de Serie, Procedimiento, Valor, Fecha de Entrega, Tipo de Pago y ESTADO. Las columnas de enlace de orden y de salvoconducto quedan fuera.
+
+Importar acepta seleccionar, pegar o arrastrar un Excel (`.xlsx`, `.xlsm`, `.xls`) o pegar la tabla. Antes de cargar se abre una vista previa de 16 columnas: las 15 del formato y Observaciones. Las filas van en una sola línea. El color marca la acción: azul claro si se crea, verde claro si no hay cambios, ámbar si se actualiza y rojo claro si no se carga. La casilla que cambia lleva un borde neon degradado del mismo color de la fila, en un tono más fuerte.
+
+La clave de cruce es el año de Fecha más Número de Orden. Cargar crea o actualiza cliente, arma y orden, omite las filas sin cambios y las de error, y deja el movimiento en el historial como importación. Si falta un dato obligatorio o la fecha queda fuera de rango, la fila no se carga.
 
 ## Reporte INDUMIL
 
@@ -103,7 +109,11 @@ Esas claves son solo del entorno local que genera `DatabaseSeeder`. Cámbielas f
 
 - `app/Livewire` pantallas
 - `app/Services` reglas de negocio
+- `app/Services/OrderImportService.php` vista previa y carga de órdenes
+- `app/Exports/OrderBoardExport.php` y `OrderBoardTemplate.php` exportación y formato de 15 columnas
+- `app/Support/Orders/OrderSheet.php` encabezados del Excel de órdenes
 - `app/Repositories` acceso a datos
 - `database/migrations` esquema central
 - `database/migrations/tenant` esquema de cada armería
 - `resources/js/logo-cropper.js` recorte de logo y header
+- `resources/js/order-import.js` selección, pegado y arrastre del Excel de órdenes
