@@ -215,8 +215,8 @@ final class Workshop extends Component
         $shop = ShopSetting::current();
 
         return view('livewire.settings.workshop', [
-            'logoUrl' => $shop->logo_path ? url('/marca/logo').'?v='.$shop->updated_at?->getTimestamp() : '',
-            'headerUrl' => $shop->header_path ? url('/marca/header').'?v='.$shop->updated_at?->getTimestamp() : '',
+            'logoUrl' => $shop->brandUrl('logo'),
+            'headerUrl' => $shop->brandUrl('header'),
             'classes' => WeaponClass::query()->orderBy('name')->get(),
             'brands' => Brand::query()->orderBy('name')->get(),
             'calibers' => Caliber::query()->orderBy('name')->get(),

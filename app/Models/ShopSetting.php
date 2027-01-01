@@ -41,4 +41,14 @@ class ShopSetting extends Model
 
         return 'data:'.$mime.';base64,'.base64_encode((string) Storage::disk('local')->get($this->logo_path));
     }
+
+    public function brandUrl(string $kind): string
+    {
+        $path = $kind === 'header' ? $this->header_path : $this->logo_path;
+        if (! is_string($path) || $path === '') {
+            return '';
+        }
+
+        return url('/marca/'.$kind).'?v='.rawurlencode(basename($path));
+    }
 }

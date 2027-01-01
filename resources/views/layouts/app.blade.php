@@ -31,7 +31,7 @@
         <div class="brand-row">
             <div class="brand-mark">
                 @if (!empty($shop?->logo_path))
-                    <img src="{{ url('/marca/logo') }}?v={{ $shop->updated_at?->getTimestamp() }}" alt="" class="brand-logo">
+                    <img src="{{ $shop->brandUrl('logo') }}" alt="" class="brand-logo">
                 @else
                     <svg viewBox="0 0 48 48" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6">
                         <circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="4"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8"/>
@@ -112,7 +112,7 @@
     <div class="min-w-0">
         <header class="topbar {{ $shop->header_path ? 'has-header' : '' }}">
             @if ($shop->header_path)
-                <img class="topbar-bg" src="{{ url('/marca/header') }}?v={{ $shop->updated_at?->getTimestamp() }}" alt="">
+                <img class="topbar-bg" src="{{ $shop->brandUrl('header') }}" alt="">
             @endif
             <div class="topbar-bar">
             <div class="min-w-0">

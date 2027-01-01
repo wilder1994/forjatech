@@ -37,6 +37,8 @@ En configuración, Logo y Header aceptan seleccionar, pegar o arrastrar una imag
 
 Al cargar el header, el recorte muestra la imagen completa y el marco cubre todo el ancho. El archivo se guarda con los píxeles del recorte. La barra superior mantiene su alto y pinta esa misma imagen de fondo, sin un segundo recorte. Si el header actual se guardó antes, hay que volver a cargarlo para recuperar la resolución.
 
+El logo y el header quedan en la caché del navegador. Al cambiar de página no se vuelven a descargar. La URL solo cambia cuando se guarda una imagen nueva.
+
 ## Inicio
 
 Los indicadores del año abren el listado ya filtrado:
